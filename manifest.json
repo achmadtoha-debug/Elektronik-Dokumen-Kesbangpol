@@ -1,0 +1,8 @@
+{
+  "name": "Memori Kesbangpol",
+  "short_name": "Memori Kesbangpol",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f2942",
+  "theme_color": "#0f2942"
+}
