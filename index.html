@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memori Kesbangpol — Arsip Digital Internal</title>
+  <meta name="theme-color" content="#0f2942" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white transition-all"></div>
+
+  <!-- HALAMAN LOGIN -->
+  <section id="login-section" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 bg-blue-900 text-amber-400 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-md">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold text-slate-900">Memori Kesbangpol</h1>
+        <p class="text-sm text-slate-500 mt-1">Portal Arsip Dokumen Internal</p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Email Pegawai</label>
+          <input type="email" id="login-email" required placeholder="nama@kesbangpol.go.id"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-800 focus:border-blue-800 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-800 focus:border-blue-800 outline-none text-sm" />
+        </div>
+        <p id="login-error" class="text-xs text-red-600 hidden"></p>
+        <button type="submit" id="btn-login"
+          class="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-xl shadow transition text-sm">
+          Masuk ke Aplikasi
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- HALAMAN UTAMA APLIKASI -->
+  <section id="app-section" class="hidden min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+      <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 bg-amber-400 text-slate-900 rounded-xl flex items-center justify-center shrink-0 font-bold text-lg">
+            M
+          </div>
+          <div class="truncate">
+            <h1 class="font-bold text-base sm:text-lg leading-tight truncate">Memori Kesbangpol</h1>
+            <p id="user-email-label" class="text-xs text-slate-300 truncate"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-open-upload"
+            class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow transition">
+            <span>+ Upload</span>
+          </button>
+          <button id="btn-logout" title="Keluar"
+            class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-700 transition">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Konten -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-5">
+      <!-- Panel Filter -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Tahun</label>
+            <select id="filter-tahun" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-800 outline-none">
+              <option value="">Semua Tahun</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Bidang</label>
+            <select id="filter-bidang" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-800 outline-none">
+              <option value="">Semua Bidang</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Sub Kegiatan</label>
+            <select id="filter-sub" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-800 outline-none">
+              <option value="">Semua Sub Kegiatan</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Cari Dokumen</label>
+            <input type="text" id="filter-search" placeholder="Ketik judul / nama file..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-800 outline-none" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+          <span id="doc-count">Memuat data...</span>
+          <button id="btn-reset-filter" class="text-blue-700 hover:underline font-medium">Reset Filter</button>
+        </div>
+      </div>
+
+      <!-- Daftar Dokumen -->
+      <div id="doc-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </main>
+  </section>
+
+  <!-- MODAL UPLOAD DOKUMEN -->
+  <div id="upload-modal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h2 class="font-bold text-base">Upload Dokumen Baru</h2>
+        <button id="btn-close-upload" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <form id="upload-form" class="p-6 space-y-4 overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tahun *</label>
+            <input type="number" id="up-tahun" required min="2020" max="2035"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-800 outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Bidang *</label>
+            <select id="up-bidang" required
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-800 outline-none">
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Sub Kegiatan *</label>
+          <input type="text" id="up-sub" list="sub-kegiatan-suggestions" required
+            placeholder="Ketik nama sub kegiatan atau pilih saran..."
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-800 outline-none" />
+          <datalist id="sub-kegiatan-suggestions"></datalist>
+          <p class="text-[11px] text-slate-400 mt-1">Sub kegiatan baru yang kamu ketik akan otomatis masuk ke menu filter.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Dokumen *</label>
+          <input type="text" id="up-judul" required placeholder="Contoh: Laporan Rakor P4GN Triwulan I"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-800 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Berkas (PDF / Word, maks. 25 MB) *</label>
+          <input type="file" id="up-file" required accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            class="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-800 hover:file:bg-blue-100 border border-dashed border-slate-300 rounded-xl p-2" />
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" id="btn-cancel-upload" class="px-4 py-2 rounded-xl border border-slate-300 text-sm text-slate-700 hover:bg-slate-50">
+            Batal
+          </button>
+          <button type="submit" id="btn-submit-upload" class="px-5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold shadow">
+            Simpan & Upload
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
