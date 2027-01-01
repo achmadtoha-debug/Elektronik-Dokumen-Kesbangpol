@@ -1,6 +1,6 @@
 // ================= KONFIGURASI SUPABASE =================
-const SUPABASE_URL = 'TEMPEL_PROJECT_URL_DISINI';
-const SUPABASE_ANON_KEY = 'TEMPEL_ANON_PUBLIC_KEY_DISINI';
+const SUPABASE_URL = 'https://zmuvsqzembfiepljpara.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_MJdyVToAjvBC2OIYx8uV1Q_iQpqT4XV';
 // ========================================================
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
