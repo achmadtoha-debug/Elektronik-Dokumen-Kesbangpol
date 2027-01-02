@@ -23,7 +23,7 @@
       <div class="text-center mb-6">
         <div class="w-14 h-14 bg-blue-900 text-amber-400 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-md">
           <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
           </svg>
         </div>
         <h1 class="text-2xl font-bold text-slate-900">Memori Kesbangpol</h1>
@@ -34,12 +34,12 @@
         <div>
           <label class="block text-sm font-medium text-slate-700 mb-1">Email Pegawai</label>
           <input type="email" id="login-email" required placeholder="nama@kesbangpol.go.id"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-800 focus:border-blue-800 outline-none text-sm" />
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-800 outline-none text-sm" />
         </div>
         <div>
           <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
           <input type="password" id="login-password" required placeholder="••••••••"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-800 focus:border-blue-800 outline-none text-sm" />
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-800 outline-none text-sm" />
         </div>
         <p id="login-error" class="text-xs text-red-600 hidden"></p>
         <button type="submit" id="btn-login"
@@ -54,7 +54,7 @@
   <section id="app-section" class="hidden min-h-screen flex flex-col">
     <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
       <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="goHome()">
           <div class="w-10 h-10 bg-amber-400 text-slate-900 rounded-xl flex items-center justify-center shrink-0 font-bold text-lg">
             M
           </div>
@@ -63,95 +63,62 @@
             <p id="user-email-label" class="text-xs text-slate-300 truncate"></p>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-open-upload"
-            class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow transition">
-            <span>+ Upload</span>
-          </button>
-          <button id="btn-logout" title="Keluar"
-            class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-700 transition">
-            Keluar
-          </button>
-        </div>
+        <button id="btn-logout"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-700 transition shrink-0">
+          Keluar
+        </button>
       </div>
     </header>
 
-    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-5">
-      <!-- Panel Filter -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Tahun</label>
-            <select id="filter-tahun" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-800 outline-none">
-              <option value="">Semua Tahun</option>
-            </select>
+    <main class="max-w-6xl w-full mx-auto px-4 py-5 flex-1 space-y-4">
+      <!-- Bar Pencarian Global & Aksi -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+          <div class="relative flex-1">
+            <input type="text" id="global-search" placeholder="Cari dokumen di semua folder (ketik judul / nama file)..."
+              class="w-full pl-4 pr-9 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-800 outline-none" />
+            <button id="btn-clear-search" class="hidden absolute right-3 top-2.5 text-slate-400 hover:text-slate-700 font-bold">&times;</button>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Bidang</label>
-            <select id="filter-bidang" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-800 outline-none">
-              <option value="">Semua Bidang</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Sub Kegiatan</label>
-            <select id="filter-sub" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-800 outline-none">
-              <option value="">Semua Sub Kegiatan</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Cari Dokumen</label>
-            <input type="text" id="filter-search" placeholder="Ketik judul / nama file..."
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-800 outline-none" />
+          <div id="folder-actions" class="hidden flex items-center gap-2 shrink-0">
+            <button id="btn-new-folder"
+              class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-300 transition">
+              + Folder Baru
+            </button>
+            <button id="btn-open-upload"
+              class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition">
+              + Upload di Sini
+            </button>
           </div>
         </div>
-        <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
-          <span id="doc-count">Memuat data...</span>
-          <button id="btn-reset-filter" class="text-blue-700 hover:underline font-medium">Reset Filter</button>
-        </div>
+
+        <!-- Breadcrumb (Jalur Folder) -->
+        <nav id="breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-600 pt-2 border-t border-slate-100"></nav>
       </div>
 
-      <!-- Daftar Dokumen -->
-      <div id="doc-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <!-- Konten Explorer (Folder & Berkas) -->
+      <div id="explorer-container" class="space-y-5"></div>
     </main>
   </section>
 
-  <!-- MODAL UPLOAD DOKUMEN (MENDUKUNG MULTI-UPLOAD) -->
+  <!-- MODAL UPLOAD BERKAS (OTOMATIS MASUK KE FOLDER AKTIF) -->
   <div id="upload-modal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
-        <h2 class="font-bold text-base">Upload Dokumen Baru</h2>
+        <h2 class="font-bold text-base">Upload Berkas</h2>
         <button id="btn-close-upload" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
       </div>
 
       <form id="upload-form" class="p-6 space-y-4 overflow-y-auto">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Tahun *</label>
-            <input type="number" id="up-tahun" required min="2020" max="2035"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-800 outline-none" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Bidang *</label>
-            <select id="up-bidang" required
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-800 outline-none">
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Sub Kegiatan *</label>
-          <input type="text" id="up-sub" list="sub-kegiatan-suggestions" required
-            placeholder="Klik untuk pilih sub kegiatan atau ketik baru..."
-            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-800 outline-none" />
-          <datalist id="sub-kegiatan-suggestions"></datalist>
-          <p class="text-[11px] text-slate-400 mt-1">Daftar saran otomatis menyesuaikan Bidang yang dipilih.</p>
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900">
+          <span class="font-semibold block mb-0.5">Lokasi Penyimpanan:</span>
+          <span id="upload-location-label" class="break-words"></span>
         </div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Dokumen (Opsional)</label>
           <input type="text" id="up-judul" placeholder="Kosongkan agar otomatis memakai nama file..."
             class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-800 outline-none" />
-          <p class="text-[11px] text-slate-400 mt-1">Jika upload lebih dari 1 file sekaligus, judul otomatis mengikuti nama masing-masing file.</p>
+          <p class="text-[11px] text-slate-400 mt-1">Jika memilih banyak file sekaligus, judul otomatis mengikuti nama masing-masing file.</p>
         </div>
 
         <div>
