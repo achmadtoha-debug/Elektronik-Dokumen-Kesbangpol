@@ -5,13 +5,41 @@ const SUPABASE_ANON_KEY = 'sb_publishable_MJdyVToAjvBC2OIYx8uV1Q_iQpqT4XV';
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const DAFTAR_BIDANG = [
-  'Sekretariat',
-  'Bidang Ideologi, Wawasan Kebangsaan, dan Karakter Bangsa',
-  'Bidang Politik Dalam Negeri',
-  'Bidang Kewaspadaan Nasional dan Penanganan Konflik',
-  'Bidang Ketahanan Ekonomi, Sosial, Budaya, Agama, dan Organisasi Kemasyarakatan'
-];
+// Daftar Bidang & Sub Kegiatan Baku (sesuai struktur Memori Kesbangpol)
+const SUB_KEGIATAN_BAKU = {
+  'Sekretariat': [
+    'Administrasi Perkantoran',
+    'Aset',
+    'Kepegawaian',
+    'Keuangan',
+    'Perencanaan Keuangan'
+  ],
+  'Bidang Ideologi, Wawasan Kebangsaan, dan Karakter Bangsa': [
+    'Sub Pelaksanaan Kebijakan Bidang Ideologi Wasbang',
+    'Sub Pembentukan Paskibraka'
+  ],
+  'Bidang Politik Dalam Negeri': [
+    'Sub Pelaksanaan Kebijakan di Bidang Politik',
+    'Sub Pelaksanaan Koordinasi di Bidang Politik',
+    'Sub Pelaksanaan Monitoring di Bidang Politik'
+  ],
+  'Bidang Kewaspadaan Nasional dan Penanganan Konflik': [
+    'Sub Penyusunan Program Kerja di Bidang Wasnas',
+    'Sub Penyusunan Bahan Perumusan Kebijakan di Bidang Wasnas',
+    'Sub Pelaksanaan Kebijakan di Bidang Wasnas',
+    'Sub Pelaksanaan Koordinasi di Bidang Wasnas',
+    'Sub Pelaksanaan Monitoring dan Pelaporan Bidang Wasnas',
+    'Sub Pelaksanaan Forkopimda'
+  ],
+  'Bidang Ketahanan Ekonomi, Sosial, Budaya, Agama, dan Organisasi Kemasyarakatan': [
+    'Sub Pelaksanaan Kebijakan di Bidang Ormas',
+    'Sub Pelaksanaan Monitoring di Bidang Ormas',
+    'Sub Penyusunan Program Kerja di Bidang Ketahanan Ekonomi',
+    'Sub Penyusunan Bahan Perumusan Kebijakan di Bidang Ketahanan Ekonomi'
+  ]
+};
+
+const DAFTAR_BIDANG = Object.keys(SUB_KEGIATAN_BAKU);
 
 let currentUser = null;
 let allDocs = [];
@@ -38,6 +66,7 @@ const upBidang = document.getElementById('up-bidang');
 const upSub = document.getElementById('up-sub');
 const upJudul = document.getElementById('up-judul');
 const upFile = document.getElementById('up-file');
+const fileSelectedInfo = document.getElementById('file-selected-info');
 const subSuggestions = document.getElementById('sub-kegiatan-suggestions');
 const btnSubmitUpload = document.getElementById('btn-submit-upload');
 
@@ -49,7 +78,7 @@ function showToast(msg, isError = false) {
     isError ? 'bg-red-600' : 'bg-emerald-600'
   }`;
   toast.classList.remove('hidden');
-  setTimeout(() => toast.classList.add('hidden'), 3500);
+  setTimeout(() => toast.classList.add('hidden'), 4000);
 }
 
 function escapeHtml(str = '') {
@@ -80,6 +109,24 @@ function initDropdownBidang() {
     upBidang.appendChild(opt2);
   });
   upTahun.value = new Date().getFullYear();
+  updateUploadSubSuggestions();
+}
+
+function updateUploadSubSuggestions() {
+  const selectedBidang = upBidang.value;
+  const presetSubs = SUB_KEGIATAN_BAKU[selectedBidang] || [];
+  const customSubs = allDocs
+    .filter(d => d.bidang === selectedBidang)
+    .map(d => d.sub_kegiatan)
+    .filter(Boolean);
+
+  const combined = [...new Set([...presetSubs, ...customSubs])];
+  subSuggestions.innerHTML = '';
+  combined.forEach(sub => {
+    const opt = document.createElement('option');
+    opt.value = sub;
+    subSuggestions.appendChild(opt);
+  });
 }
 
 // Autentikasi
@@ -147,13 +194,15 @@ async function loadDocuments() {
 
   allDocs = data || [];
   populateDynamicFilters();
+  updateUploadSubSuggestions();
   renderDocuments();
 }
 
 function populateDynamicFilters() {
-  // Daftar Tahun dinamis
   const currentValTahun = filterTahun.value;
   const tahunSet = new Set(allDocs.map(d => d.tahun));
+  tahunSet.add(2025);
+  tahunSet.add(2026);
   tahunSet.add(new Date().getFullYear());
   const sortedYears = [...tahunSet].sort((a, b) => b - a);
 
@@ -166,15 +215,6 @@ function populateDynamicFilters() {
   });
   if (currentValTahun) filterTahun.value = currentValTahun;
 
-  // Daftar saran Sub Kegiatan (datalist untuk upload)
-  const allSubSet = [...new Set(allDocs.map(d => d.sub_kegiatan).filter(Boolean))].sort();
-  subSuggestions.innerHTML = '';
-  allSubSet.forEach(sub => {
-    const opt = document.createElement('option');
-    opt.value = sub;
-    subSuggestions.appendChild(opt);
-  });
-
   updateSubFilterOptions();
 }
 
@@ -183,12 +223,16 @@ function updateSubFilterOptions() {
   const t = filterTahun.value;
   const b = filterBidang.value;
 
-  const relevantSubs = [...new Set(
-    allDocs
-      .filter(d => (!t || String(d.tahun) === t) && (!b || d.bidang === b))
-      .map(d => d.sub_kegiatan)
-      .filter(Boolean)
-  )].sort();
+  const presetSubs = b
+    ? (SUB_KEGIATAN_BAKU[b] || [])
+    : Object.values(SUB_KEGIATAN_BAKU).flat();
+
+  const docSubs = allDocs
+    .filter(d => (!t || String(d.tahun) === t) && (!b || d.bidang === b))
+    .map(d => d.sub_kegiatan)
+    .filter(Boolean);
+
+  const relevantSubs = [...new Set([...presetSubs, ...docSubs])];
 
   filterSub.innerHTML = '<option value="">Semua Sub Kegiatan</option>';
   relevantSubs.forEach(sub => {
@@ -273,7 +317,7 @@ function renderDocuments() {
   }).join('');
 }
 
-// Aksi Lihat / Unduh (Signed URL karena bucket bersifat privat)
+// Aksi Lihat / Unduh
 window.openDocument = async function (id, forceDownload) {
   const doc = allDocs.find(d => d.id === id);
   if (!doc) return;
@@ -319,67 +363,98 @@ window.deleteDocument = async function (id) {
   loadDocuments();
 };
 
-// Modal Upload
-const openModal = () => uploadModal.classList.remove('hidden');
+// Modal Upload & Multi-Upload
+const openModal = () => {
+  uploadModal.classList.remove('hidden');
+  updateUploadSubSuggestions();
+};
 const closeModal = () => {
   uploadModal.classList.add('hidden');
   uploadForm.reset();
   upTahun.value = new Date().getFullYear();
+  fileSelectedInfo.classList.add('hidden');
+  updateUploadSubSuggestions();
 };
 
 document.getElementById('btn-open-upload').addEventListener('click', openModal);
 document.getElementById('btn-close-upload').addEventListener('click', closeModal);
 document.getElementById('btn-cancel-upload').addEventListener('click', closeModal);
+upBidang.addEventListener('change', () => {
+  upSub.value = '';
+  updateUploadSubSuggestions();
+});
+
+upFile.addEventListener('change', () => {
+  const count = upFile.files.length;
+  if (count > 0) {
+    fileSelectedInfo.textContent = `${count} file dipilih siap diunggah.`;
+    fileSelectedInfo.classList.remove('hidden');
+  } else {
+    fileSelectedInfo.classList.add('hidden');
+  }
+});
 
 uploadForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const file = upFile.files[0];
-  if (!file) return;
+  const files = Array.from(upFile.files);
+  if (files.length === 0) return;
 
-  const ext = file.name.split('.').pop().toLowerCase();
-  if (!['pdf', 'doc', 'docx'].includes(ext)) {
-    showToast('Format file harus PDF atau Word (.doc / .docx).', true);
-    return;
-  }
-  if (file.size > 25 * 1024 * 1024) {
-    showToast('Ukuran file maksimal 25 MB.', true);
-    return;
+  // Validasi semua file terlebih dahulu
+  for (const file of files) {
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (!['pdf', 'doc', 'docx'].includes(ext)) {
+      showToast(`File "${file.name}" ditolak. Format harus PDF atau Word (.doc/.docx).`, true);
+      return;
+    }
+    if (file.size > 25 * 1024 * 1024) {
+      showToast(`File "${file.name}" melebihi batas maksimal 25 MB.`, true);
+      return;
+    }
   }
 
   btnSubmitUpload.disabled = true;
-  btnSubmitUpload.textContent = 'Mengunggah...';
+  let berhasil = 0;
 
   try {
-    const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-    const filePath = `${upTahun.value}/${Date.now()}_${cleanName}`;
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      btnSubmitUpload.textContent = `Mengunggah ${i + 1} / ${files.length}...`;
 
-    // 1. Upload berkas ke Supabase Storage
-    const { error: uploadErr } = await db.storage
-      .from('berkas-memori')
-      .upload(filePath, file);
+      const ext = file.name.split('.').pop().toLowerCase();
+      const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const filePath = `${upTahun.value}/${Date.now()}_${i}_${cleanName}`;
 
-    if (uploadErr) throw uploadErr;
+      const { error: uploadErr } = await db.storage
+        .from('berkas-memori')
+        .upload(filePath, file);
+      if (uploadErr) throw uploadErr;
 
-    // 2. Simpan metadata ke tabel database
-    const { error: insertErr } = await db.from('arsip_dokumen').insert({
-      tahun: parseInt(upTahun.value, 10),
-      bidang: upBidang.value,
-      sub_kegiatan: upSub.value.trim(),
-      judul_dokumen: upJudul.value.trim(),
-      nama_file: file.name,
-      ukuran_file: file.size,
-      tipe_file: file.type || ext,
-      file_path: filePath,
-      diunggah_oleh: currentUser.email
-    });
+      // Tentukan judul: pakai input manual jika hanya 1 file dan diisi; selain itu pakai nama file tanpa ekstensi
+      const defaultTitle = file.name.replace(/\.[^/.]+$/, '');
+      const judulFinal = (files.length === 1 && upJudul.value.trim()) ? upJudul.value.trim() : defaultTitle;
 
-    if (insertErr) throw insertErr;
+      const { error: insertErr } = await db.from('arsip_dokumen').insert({
+        tahun: parseInt(upTahun.value, 10),
+        bidang: upBidang.value,
+        sub_kegiatan: upSub.value.trim(),
+        judul_dokumen: judulFinal,
+        nama_file: file.name,
+        ukuran_file: file.size,
+        tipe_file: file.type || ext,
+        file_path: filePath,
+        diunggah_oleh: currentUser.email
+      });
+      if (insertErr) throw insertErr;
 
-    showToast('Dokumen berhasil diunggah!');
+      berhasil++;
+    }
+
+    showToast(`${berhasil} dokumen berhasil diunggah!`);
     closeModal();
     loadDocuments();
   } catch (err) {
-    showToast('Gagal upload: ' + err.message, true);
+    showToast(`Berhasil ${berhasil} file. Gagal pada file berikutnya: ${err.message}`, true);
+    loadDocuments();
   } finally {
     btnSubmitUpload.disabled = false;
     btnSubmitUpload.textContent = 'Simpan & Upload';
